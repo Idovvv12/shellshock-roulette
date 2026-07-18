@@ -1,0 +1,19 @@
+{
+  "name": "shellshock-roulette",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A dark multiplayer roulette game of luck, strategy, and betrayal for 2-5 players.",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "dev:server": "npm run dev -w @shellshock/server",
+    "dev:client": "npm run dev -w @shellshock/client",
+    "simulate": "npm run simulate -w @shellshock/engine"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

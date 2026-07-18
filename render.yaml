@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: shellshock-server
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      # Lock this to your deployed client URL for production, e.g.
+      # https://shellshock.netlify.app
+      - key: CLIENT_ORIGIN
+        value: "*"

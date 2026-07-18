@@ -1,0 +1,24 @@
+{
+  "name": "@shellshock/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@shellshock/engine": "*",
+    "@shellshock/shared": "*",
+    "socket.io": "^4.7.5",
+    "tsx": "^4.16.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "socket.io-client": "^4.7.5",
+    "typescript": "^5.5.4",
+    "vitest": "^2.0.5"
+  }
+}
