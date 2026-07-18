@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'Shellshock Roulette',
-        short_name: 'Shellshock',
+        name: 'Mentor Roulette',
+        short_name: 'Mentor',
         description: 'A dark multiplayer roulette game of luck, strategy, and betrayal for 2-5 players.',
         theme_color: '#07060a',
         background_color: '#07060a',

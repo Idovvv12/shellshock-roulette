@@ -1,4 +1,4 @@
-# Shellshock Roulette — single free-tier service: game server + built client
+# Mentor Roulette — single free-tier service: game server + built client
 FROM node:20-alpine AS build
 
 WORKDIR /app

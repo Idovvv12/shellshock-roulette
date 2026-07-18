@@ -1,4 +1,4 @@
-# Shellshock Roulette
+# Mentor Roulette
 
 A free, dark multiplayer browser game of luck, strategy, and betrayal for **2–5 players**, inspired by Russian roulette and Buckshot Roulette. One shotgun, a hidden mix of live and blank shells, ten item cards, a grudge system that punishes mindless revenge — and friends you shouldn't trust.
 

@@ -57,7 +57,7 @@ export function Home(): JSX.Element {
         <GunSVG />
       </div>
       <span className="eyebrow">2–5 players · one gun</span>
-      <h1 className="stencil gate-title">Shellshock Roulette</h1>
+      <h1 className="stencil gate-title">Mentor Roulette</h1>
       <p className="tagline">Live rounds and blanks, split between friends. Trust no one at this table.</p>
       <div className="stack" style={{ marginTop: 22 }}>
         <input
