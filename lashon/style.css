@@ -1,0 +1,84 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1230);--ink:light-dark(#10163f,#eef0ff);--soft:light-dark(#4b5280,#b3b9e6);--line:light-dark(#d5daf5,#303874);--card:light-dark(#eef1ff,#181e4a);--blue:light-dark(#1b3fe0,#8fa5ff);--field:#1b3fe0;--deep:#0f2596;--root:#ffd527;--bin:#ff9ac4;--per:#bfe6ff;--ok:light-dark(#0b7a4b,#5fe0a5);--okbg:light-dark(#ddf7ea,#113d34);--bad:light-dark(#c01f4a,#ff91ac);--badbg:light-dark(#ffe6ec,#4a1733);--mid:light-dark(#9a6200,#ffd527)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Noto Sans Hebrew",Arial,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,.word,.tile,.logo{font-family:"Frank Ruhl Libre","David Libre",serif}
+h1{font-size:clamp(34px,8vw,52px);line-height:1.05;margin:0 0 .3em;font-weight:900;text-wrap:balance}
+h2{font-size:28px;line-height:1.2;margin:0 0 .5em;font-weight:900}
+h3{font-size:22px;line-height:1.25;margin:1.6em 0 .4em;font-weight:700}
+p{margin:0 0 .9em}a{color:var(--blue)}
+.wrap{max-width:1080px;margin-inline:auto;padding:28px max(18px,env(safe-area-inset-right,0px)) 44px max(18px,env(safe-area-inset-left,0px))}
+.read{max-width:720px}
+header{position:sticky;top:0;z-index:5;background:var(--field);padding-top:env(safe-area-inset-top,0px);display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;gap:3px;padding:10px 18px;text-decoration:none}
+.logo b{width:27px;height:32px;display:grid;place-items:center;background:var(--root);color:#10163f;border-radius:5px;font-size:21px;font-weight:900;line-height:1;box-shadow:0 3px 0 #c79a00}
+.logo b:nth-child(3){background:var(--bin);box-shadow:0 3px 0 #cc5a8c}
+nav{position:fixed;inset:auto 0 0;background:var(--field);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);border-top:2px solid var(--deep)}
+nav a{flex:1;text-align:center;padding:16px 2px;color:#fff;text-decoration:none;font-size:15px;font-weight:600;position:relative}
+nav a.on{color:var(--root)}nav a.on::before{content:"";position:absolute;inset:-2px 22% auto;height:5px;background:var(--root);border-radius:0 0 5px 5px}
+button,.btn{font:600 17px/1.3 "Noto Sans Hebrew",Arial,sans-serif;min-height:48px;padding:11px 20px;border-radius:12px;border:2px solid var(--blue);background:none;color:var(--blue);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.pri{background:var(--root);color:#10163f;border-color:var(--root);box-shadow:0 4px 0 #c79a00}
+.pri:active{transform:translateY(3px);box-shadow:0 1px 0 #c79a00}
+:focus-visible{outline:3px solid #ff5fa2;outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.hero{background:var(--field);color:#fff}.hero .wrap{display:grid;gap:22px;padding-block:26px 34px}.hero p{color:#dfe5ff;max-width:44ch}
+.hero .btn:not(.pri),.hero button:not(.pri){color:#fff;border-color:#8ea3ff}
+/* שולחן הפירוק */
+.stage{background:var(--deep);color:#fff;border-radius:18px;padding:18px 12px 12px;margin:18px 0}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:6px;row-gap:30px;min-height:118px;padding-bottom:26px}
+.tile{position:relative;min-width:clamp(34px,10.5vw,54px);height:clamp(58px,16vw,76px);padding:0 6px;display:grid;place-items:center;font-size:clamp(31px,9.5vw,44px);font-weight:700;line-height:1;border-radius:9px;background:#fff;color:#10163f;box-shadow:0 5px 0 #a9b3dd}
+.tile.w{font-size:clamp(18px,5vw,24px);height:56px;padding:0 13px}
+.tile.r{background:var(--root);box-shadow:0 5px 0 #c79a00}.tile.b{background:var(--bin);box-shadow:0 5px 0 #cc5a8c}.tile.p{background:var(--per);box-shadow:0 5px 0 #76a9cc}
+.tile.w[data-l]{background:var(--root);box-shadow:0 5px 0 #c79a00}
+.tile.m{background:none;color:var(--root);border:3px dashed var(--root);box-shadow:none}
+.tile.h{background:none;color:var(--root);border:3px solid var(--root);box-shadow:none}.tile.s{background:#fff3b8;box-shadow:0 5px 0 #c79a00;outline:3px solid var(--root)}
+.tile[data-l]::after{content:attr(data-l);position:absolute;top:calc(100% + 8px);inset-inline-start:50%;transform:translateX(50%);font:600 13px/1.2 "Noto Sans Hebrew",Arial,sans-serif;color:#fff;white-space:nowrap}
+.cap{min-height:5.1em;text-align:center;margin:4px auto 6px;max-width:46ch;font-size:16.5px;line-height:1.55;padding:0 6px}
+.cap b{color:var(--root)}
+.ctl{display:flex;justify-content:center;align-items:center;gap:6px}
+.ctl button{min-height:44px;padding:6px 14px;border:0;background:#2a41b8;color:#fff;font-size:15px}.ctl span{min-width:52px;text-align:center;font-size:15px}
+.big{min-height:0}
+/* בית */
+.skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:2px 28px;padding:0;margin:0;list-style:none}
+.skills a{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 0;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.skills i{grid-column:1/-1;height:9px;border-radius:5px;background:var(--line);overflow:hidden}.skills i::before{content:"";display:block;height:100%;width:var(--v);background:var(--c)}
+.skills span{font-size:15px;color:var(--soft)}.weak{--c:#ff4d7d}.mid{--c:#ffc400}.good{--c:#19b374}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.plan li{display:grid;grid-template-columns:104px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.plan li>b{font-size:16px}.plan .now{background:var(--card);margin-inline:-18px;padding-inline:18px;border-bottom:0}.plan .now>b{color:var(--blue)}
+.fix{background:var(--badbg);padding:18px;border-radius:14px;margin:0 0 14px}.fix h3{margin-top:0}
+.band2{background:var(--card)}
+/* שיעור */
+.lessons{list-style:none;padding:0;margin:0 0 26px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:0 28px}
+.lessons a{display:grid;grid-template-columns:1fr auto;padding:14px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.lessons b{font:700 21px/1.3 "Frank Ruhl Libre",serif}.lessons small{grid-column:1;font-size:15px;color:var(--soft)}.lessons em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:14px;color:var(--ok);font-weight:600}
+.tip,.warn{padding:14px 16px;border-radius:12px;margin:0 0 1em}.tip{background:var(--okbg)}.warn{background:var(--badbg)}
+.tip::before,.warn::before{display:block;font-weight:800;margin-bottom:2px}.tip::before{content:"כלל זהב";color:var(--ok)}.warn::before{content:"מלכודת";color:var(--bad)}
+.scroll{overflow-x:auto;margin:0 0 1.1em}table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:15px;color:var(--soft);font-weight:600}
+.conj td{font-size:22px;font-family:"Frank Ruhl Libre",serif;padding-block:4px}.conj td:first-child{font:16px "Noto Sans Hebrew",Arial,sans-serif;color:var(--soft);vertical-align:middle;width:40%}
+.conj button{border:0;gap:0;padding:4px 6px;min-height:44px;font:500 25px/1.3 "Frank Ruhl Libre",serif;color:var(--ink);justify-content:flex-start}.conj .sel button{color:var(--blue);font-weight:900}.conj .sel{background:var(--card)}
+.L-r{color:light-dark(#8a6400,#ffd527);font-weight:900}.L-b{color:light-dark(#c02a70,#ff9ac4)}.L-p{color:light-dark(#0b6ea8,#9bd8ff)}.L-h,.L-s{color:light-dark(#8a6400,#ffd527);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px;font-weight:900}
+ol,ul.t{padding-inline-start:24px}ol li,ul.t li{margin-bottom:.5em}
+/* חידון */
+.quiz{max-width:720px}.bar{height:9px;background:var(--line);border-radius:5px;overflow:hidden;margin:0 0 22px}.bar i{display:block;height:100%;background:var(--blue)}
+.q{font-size:20px;line-height:1.5;margin-bottom:12px}.word{font-size:clamp(46px,14vw,68px);font-weight:700;line-height:1.25;text-align:center;margin:0 0 14px}
+.opts{display:grid;gap:10px}.opts button{justify-content:flex-start;text-align:start;color:var(--ink);border-color:var(--line);font-weight:600;font-size:18px;padding:12px 16px}
+.opts button:not(:disabled):hover{border-color:var(--blue)}.opts .y{background:var(--okbg);border-color:var(--ok)}.opts .n{background:var(--badbg);border-color:var(--bad)}.opts :disabled{cursor:default}
+.opts small{font-size:15px;margin-inline-start:auto;font-weight:600}.opts .y small{color:var(--ok)}.opts .n small{color:var(--bad)}
+.fb{margin-top:20px}.fb h2{margin-bottom:.25em}.fb.y h2{color:var(--ok)}.fb.n h2{color:var(--bad)}.fb .row{margin-top:14px}
+input,select{font:17px "Noto Sans Hebrew",Arial,sans-serif;min-height:50px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
+input.type{font:700 32px "Frank Ruhl Libre",serif;text-align:center;margin-bottom:12px}
+label{font-size:15px;color:var(--soft);font-weight:600;display:grid;gap:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:8px 14px;font-size:16px}.chips .on{background:var(--field);color:#fff;border-color:var(--field)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-bottom:34px}.modes button{display:grid;justify-items:start;text-align:start;padding:18px;color:var(--ink);background:var(--card);border-color:var(--card);gap:4px;align-content:start}.modes button b{font:900 25px/1.2 "Frank Ruhl Libre",serif}.modes button span{font-weight:400;font-size:16px}.modes .pri{background:var(--root);color:#10163f}
+.score{font:900 clamp(64px,20vw,110px)/1 "Frank Ruhl Libre",serif;margin:0;color:var(--blue)}
+details{border-bottom:1px solid var(--line);padding:4px 0}summary{cursor:pointer;padding:12px 0;min-height:44px;font-weight:600}
+.lab{display:grid;gap:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+dl{margin:0}dt{font:700 21px/1.3 "Frank Ruhl Libre",serif;margin-top:16px}dd{margin:0;padding-bottom:14px;border-bottom:1px solid var(--line)}dd a{font-size:15px}
+.no{color:var(--soft);font-size:15px}
+@keyframes drop{from{transform:translateY(-54px);opacity:0}70%{transform:translateY(5px)}to{transform:none;opacity:1}}
+.tile.in{animation:drop .5s both}
+@media(min-width:760px){body{padding-bottom:0}nav{position:static;border:0;padding:0 18px}nav a{flex:none;padding:18px 16px;font-size:16px}nav a.on::before{inset:auto 16px 0;border-radius:5px 5px 0 0}.hero .wrap{grid-template-columns:1fr 1.15fr;align-items:center;padding-block:44px}.lab{grid-template-columns:1fr 1fr;align-items:start}.lab .stage{position:sticky;top:76px;margin:0}}
+@media(max-width:600px){th,td{font-size:15.5px}.conj td{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
