@@ -12,25 +12,30 @@ function verbFrames(v, slot){
     A.cs.forEach((c,i)=>{ const r=A.role[i];
       if(fill) A.miss.forEach(ri=>{ let nx=ri+1; while(nx<A.map.length&&A.map[nx]<0)nx++; if(A.map[nx]===i) o.push(slotTile(ri,fill)); });
       const show=on.includes(r)||('hs'.includes(r)&&on.includes('r')), k=show?r:'n';
-      const lab={r:'שורש',b:'בניין',p:'גוף וזמן',h:'לא נשמעת',s:'במקום '+T.root[T.g==='npv'?0:2]+'׳'}[k];
+      const lab={r:'שורש',b:'בניין',p:'גוף וזמן',h:T.g==='nly'?'במקום י׳':'לא נשמעת',s:T.g==='nly'?'הי׳ חזרה':T.g==='npv'?'במקום י׳':'שורש'}[k];
       o.push({c:k,t:c,l:lab&&!seen[k]?lab:''}); if(lab)seen[k]=1;
       if(fill) A.miss.forEach(ri=>{ let nx=ri+1; while(nx<A.map.length&&A.map[nx]<0)nx++; let pv=ri-1; while(pv>=0&&A.map[pv]<0)pv--; if(nx>=A.map.length&&A.map[pv]===i) o.push(slotTile(ri,fill)); });
     }); return o; };
-  const slotTile=(ri,f)=>f===1?{c:'m',t:'?',l:'חסרה'}:{c:'m',t:T.root[ri],l:'חסרה'};
+  const slotTile=(ri,f)=>f===1?{c:'m',t:'?',l:'חסרה'}:{c:'m',t:disp(T.root)[ri],l:'חסרה'};
   F.push({cap:`המילה: <b>${A.w}</b>. מפרקים אותה לחלקים.`, t:tiles('')});
   const hasP=A.role.includes('p'), [tt]=slot.split('.');
   F.push({cap:`${hasP?'הסימן מגלה את הזמן והגוף':(tt==='p'||tt==='r'||tt==='i')?'אין סימן גוף, ולכן':'זהו'}: <b>${SLOTS[slot]}</b>.`, t:tiles('p')});
   F.push({cap:`הבניין: <b>${BIN[T.bin].n}</b>. ${BIN[T.bin].sign}.`, t:tiles('pb')});
+  const H=how(T,slot);
   if(A.miss.length){
     F.push({cap:`נשארו רק ${T.root.length-A.miss.length===2?'שתי אותיות':'אות אחת'} מהשורש. <b>איזו אות חסרה?</b>`, t:tiles('pbr',1)});
-    F.push({cap:`אילו השורש היה שלם היינו אומרים <b>${as}</b>. בפועל אומרים <b>${A.w}</b>.`, t:tiles('pbr',2)});
-  } else if(A.role.includes('h')||A.role.includes('s')){
-    const s=A.role.includes('s');
-    F.push({cap:s?`אחת מאותיות השורש <b>התחלפה</b>. אילו הייתה נשמעת רגיל: <b>${as}</b>.`:`כל אותיות השורש כתובות, אבל <b>אחת מהן לא נשמעת</b> כעיצור.`, t:tiles('pbr')});
-  } else F.push({cap:'כל אותיות השורש נמצאות ונשמעות.', t:tiles('pbr')});
-  F.push({cap:`השורש: <b>${rootStr(T.root)}</b>${T.why?' ('+T.why+')':''}. הגזרה: <b>${GIZ[T.g].n}</b>.`, t:T.root.map((x,i)=>({c:'r',t:x,l:['פ׳ הפועל','ע׳ הפועל','ל׳ הפועל'][i]&&T.root.length===3?['פ׳','ע׳','ל׳'][i]:''}))});
+    F.push({cap:`<b>הסימן:</b> ${H}.`, t:tiles('pbr',2)});
+  } else F.push({cap:A.role.includes('h')||A.role.includes('s')?`<b>הסימן:</b> ${H}.`:`${H}.`, t:tiles('pbr')});
+  F.push({cap:`השורש: <b>${rootStr(T.root)}</b>. בודקים במילים קרובות: ${T.why}.`, t:rootTiles(T.root)});
   return F;
 }
+const rootTiles = r => disp(r).map((x,i)=>({c:'r',t:x,l:i?'':'שורש'}));
+function wordFrames(w){ // פירוק מילה מתוך words.js
+  const lab={r:'שורש',b:'תוספת',p:'גוף, זמן או רבים',m:'חסרה',h:'לא נשמעת',s:w.g==='npv'||w.g==='nly'?'במקום י׳':'במקום ו׳'};
+  const mk=(k,miss)=>{const seen={};return w.f.filter(x=>x.c!=='m'||miss).map(x=>{const c=k(x.c), l=c==='n'||seen[c]?'':lab[c]; seen[c]=1; return {c,t:c==='m'&&miss===1?'?':x.t,l}})};
+  const F=[{cap:`המילה: <b>${w.word}</b>. מה כאן שורש, ומה תוספת?`,t:mk(()=>'n')},{cap:'מסמנים את התוספות.',t:mk(c=>'bp'.includes(c)?c:'n')}];
+  if(w.f.some(x=>x.c==='m')) F.push({cap:'מהשורש נשארו פחות משלוש אותיות. <b>מה חסר?</b>',t:mk(c=>c,1)});
+  F.push({cap:`<b>הסימן:</b> ${howW(w)}.`,t:mk(c=>c,2)},{cap:`השורש: <b>${rootStr(w.root)}</b>. בודקים במילים קרובות: ${w.why}.`,t:rootTiles(w.root)}); return F; }
 let live=[]; // במות פעילות, לעצירה במעבר עמוד
 function stopStages(){ live.forEach(s=>s.stop()); live=[]; }
 function mountStage(el, frames, opt={}){
