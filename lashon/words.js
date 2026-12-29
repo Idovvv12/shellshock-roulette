@@ -2,6 +2,11 @@
 // סוג: איזו אות חסרה (hpn נ׳, hpy/npv י׳ בהתחלה, nav אמצע, nly י׳ בסוף, nla א׳ בסוף, shl אין, mrb ארבע אותיות)
 // אותיות: r שורש, b תבנית או בניין, p גוף וזמן, m חסרה, h שקטה, s באה במקום אות שורש
 const W = {};
+function addWord(g,sk,root,why,t,x){
+  const f=t.split(' ').map(x=>({c:x[0],t:x.slice(2)})), on=f.filter(x=>x.c!=='m'), word=on.map(x=>x.t).join(''), role=on.map(x=>x.c), map=[]; role.forEach((c,i)=>{if('rhs'.includes(c))map.push(i)});
+  const base=word.replace(/[\u05B0-\u05BD\u05BF-\u05C7]/g,''); let id=base, n=1;
+  while(W[id]&&(W[id].root.join('')!==root||W[id].src)) id=base+(++n); // אותה מילה מבחינה מחליפה את הישנה
+  W[id]={id,g,sk,root:[...root],why,word,f,cs:on.map(x=>x.t),role,map,...x}; }
 `hpn|shm|נכר|ניכר, התנכר|b:הַ m:נ r:כָּ r:רָ b:ה
 hpn|shm|נתנ|נתן, נתינה|b:מַ m:נ r:תָּ r:נָ b:ה
 hpn|shm|נגע|נגע, נגיעה|b:מַ m:נ r:גָּ r:ע
@@ -108,10 +113,7 @@ mrb|mrb|מחזר|מיחזר, ממוחזר|r:מִ r:חְ r:ז b:וּ r:ר
 mrb|mrb|שכתב|שכתב, שכתוב|p:יְ r:שַׁ r:כְ r:תֵּ r:ב
 mrb|mrb|טלפנ|טלפון, טלפנית|r:טִ r:לְ r:פַּ r:נְ p:תִּ p:י
 mrb|mrb|ארגנ|ארגן, ארגון|b:הִ b:תְ r:אַ r:רְ r:גְּ r:נ p:וּ
-mrb|mrb|פרסמ|פרסם, פרסום|b:מְ r:פַ r:רְ r:סֶ r:מֶ p:ת`.split('\n').forEach(l=>{
-  const [g,sk,root,why,t]=l.split('|'), f=t.split(' ').map(x=>({c:x[0],t:x.slice(2)})), on=f.filter(x=>x.c!=='m'), word=on.map(x=>x.t).join('');
-  const id=word.replace(/[\u05B0-\u05BD\u05BF-\u05C7]/g,'')+(W[word.replace(/[\u05B0-\u05BD\u05BF-\u05C7]/g,'')]?'2':''), role=on.map(x=>x.c), map=[]; role.forEach((c,i)=>{if('rhs'.includes(c))map.push(i)});
-  W[id]={id,g,sk,root:[...root],why,word,f,cs:on.map(x=>x.t),role,map}; });
+mrb|mrb|פרסמ|פרסם, פרסום|b:מְ r:פַ r:רְ r:סֶ r:מֶ p:ת`.split('\n').forEach(l=>{ const [g,sk,root,why,t]=l.split('|'); addWord(g,sk,root,why,t); });
 // שורשים שמקובל לכתוב בשתי דרכים
 const ALT = {'בונ':'בינ','דינ':'דונ'};
-if(typeof module!=='undefined') module.exports={W};
+if(typeof module!=='undefined') module.exports={W,addWord};
