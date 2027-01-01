@@ -190,6 +190,11 @@ const LIKE={nsa:'lmd',yda:'lmd',ysb:'lmd',hlk:'lmd',ysn:'lmd',akl:'lmd',amr:'lmd
 // את האות השלישית כותבים י׳ (ק-נ-י), חוץ משורשים שבהם הה״א נשמעת
 const disp = r => { r=[...r]; if(r.length===3&&r[2]==='ה'&&!['גבה','תמה','כמה','נגה'].includes(r.join(''))) r[2]='י'; return r; };
 const rootStr = r => disp(r).join('-');
+// אותיות שמתקבלות בכל מקום בשורש: י/ו בהתחלה ובאמצע, י/ה בסוף. הראשונה היא הכתיב שלנו
+const ONE=['ישר','ישמ','ישנ','יטב','יצג','יצע','דיק','ציד']; // כאן הי׳ היא עיצור של ממש
+const alts = r => { const d=disp(r), s=d.join(''); return d.map((c,i)=>{ if(d.length!==3||i<2&&ONE.includes(s)) return [c];
+  if(i===0&&c==='י') return ['י','ו']; if(i===1&&'וי'.includes(c)&&d[2]!=='י') return c==='ו'?['ו','י']:['י','ו']; if(i===2&&c==='י') return ['י','ה']; return [c]; }); };
+const rootAlt = r => alts(r).map(x=>x.join('/')).join('-');
 // איזו אות משלימים, ואיך יודעים
 const LETTER = {hpn:'נ׳ בהתחלה',hpy:'י׳ בהתחלה',npv:'י׳ בהתחלה',hpz:'י׳ בהתחלה',npa:'א׳ בהתחלה',nav:'ו׳ באמצע',navy:'י׳ באמצע',nly:'י׳ בסוף',nla:'א׳ בסוף',kfl:'האות האחרונה פעמיים'};
 const SEE = {

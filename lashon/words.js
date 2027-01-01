@@ -114,6 +114,4 @@ mrb|mrb|שכתב|שכתב, שכתוב|p:יְ r:שַׁ r:כְ r:תֵּ r:ב
 mrb|mrb|טלפנ|טלפון, טלפנית|r:טִ r:לְ r:פַּ r:נְ p:תִּ p:י
 mrb|mrb|ארגנ|ארגן, ארגון|b:הִ b:תְ r:אַ r:רְ r:גְּ r:נ p:וּ
 mrb|mrb|פרסמ|פרסם, פרסום|b:מְ r:פַ r:רְ r:סֶ r:מֶ p:ת`.split('\n').forEach(l=>{ const [g,sk,root,why,t]=l.split('|'); addWord(g,sk,root,why,t); });
-// שורשים שמקובל לכתוב בשתי דרכים
-const ALT = {'בונ':'בינ','דינ':'דונ'};
 if(typeof module!=='undefined') module.exports={W,addWord};

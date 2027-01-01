@@ -26,17 +26,17 @@ function verbFrames(v, slot){
     F.push({cap:`נשארו רק ${T.root.length-A.miss.length===2?'שתי אותיות':'אות אחת'} מהשורש. <b>איזו אות חסרה?</b>`, t:tiles('pbr',1)});
     F.push({cap:`<b>הסימן:</b> ${H}.`, t:tiles('pbr',2)});
   } else F.push({cap:A.role.includes('h')||A.role.includes('s')?`<b>הסימן:</b> ${H}.`:`${H}.`, t:tiles('pbr')});
-  F.push({cap:`השורש: <b>${rootStr(T.root)}</b>. בודקים במילים קרובות: ${T.why}.`, t:rootTiles(T.root)});
+  F.push({cap:`השורש: <b>${rootAlt(T.root)}</b>. בודקים במילים קרובות: ${T.why}.`, t:rootTiles(T.root)});
   return F;
 }
-const rootTiles = r => disp(r).map((x,i)=>({c:'r',t:x,l:i?'':'שורש'}));
+const rootTiles = r => alts(r).map((x,i)=>({c:'r',t:x.join('/'),l:i?'':'שורש'}));
 function wordFrames(w){ // פירוק מילה מתוך words.js
   const lab={r:'שורש',b:'תוספת',p:'גוף, זמן או רבים',m:'חסרה',h:'לא נשמעת',s:w.g==='nla'?'במקום א׳':w.g==='nav'?'במקום ו׳':'במקום י׳'};
   const mk=(k,miss)=>{const seen={};return w.f.filter(x=>x.c!=='m'||miss).map(x=>{const c=k(x.c), l=c==='n'||seen[c]?'':lab[c]; seen[c]=1; return {c,t:c==='m'&&miss===1?'?':x.t,l}})};
   const F=[{cap:`המילה: <b>${w.word}</b>. מה כאן שורש, ומה תוספת?`,t:mk(()=>'n')},{cap:'מסמנים את התוספות.',t:mk(c=>'bp'.includes(c)?c:'n')}];
   if(w.f.some(x=>x.c==='m')) F.push({cap:'מהשורש נשארו פחות משלוש אותיות. <b>מה חסר?</b>',t:mk(c=>c,1)});
   if(w.bin) F.splice(2,0,{cap:`הבניין: <b>${BIN[w.bin].n}</b>. ${BIN[w.bin].sign}.`,t:mk(c=>'bp'.includes(c)?c:'n')});
-  F.push({cap:`<b>הסימן:</b> ${howW(w)}.`,t:mk(c=>c,2)},{cap:`השורש: <b>${rootStr(w.root)}</b>. בודקים במילים קרובות: ${w.why}.`,t:rootTiles(w.root)}); return F; }
+  F.push({cap:`<b>הסימן:</b> ${howW(w)}.`,t:mk(c=>c,2)},{cap:`השורש: <b>${rootAlt(w.root)}</b>. בודקים במילים קרובות: ${w.why}.`,t:rootTiles(w.root)}); return F; }
 let live=[]; // במות פעילות, לעצירה במעבר עמוד
 function stopStages(){ live.forEach(s=>s.stop()); live=[]; }
 function mountStage(el, frames, opt={}){

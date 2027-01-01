@@ -1,7 +1,7 @@
 {
 const $ = (s,e=document)=>e.querySelector(s), app=$('#app'), KEY='lashon-v1';
 const rnd = n=>Math.floor(Math.random()*n), shuf = a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const uniq = a=>[...new Set(a)], NBR=/(?<![א-ת])[א-ת](?:-[א-ת]){2,3}(?![א-ת])/;
+const uniq = a=>[...new Set(a)], NBR=/(?<![א-ת])[א-ת](?:\/[א-ת])?(?:-[א-ת](?:\/[א-ת])?){2,3}(?![א-ת])/;
 // ---------- שמירת התקדמות ----------
 let S={t:0,sk:{},conf:{},miss:[],done:{},niq:true,diag:0,exams:[],papers:{}}, remote=null, saveTm=0;
 try{ const x=JSON.parse(localStorage.getItem(KEY)); if(x&&x.sk) S={...S,...x}; }catch(e){}
@@ -53,16 +53,16 @@ function subject(ref){
 const heard=A=>A.cs.filter((c,i)=>A.role[i]==='r').map(bs);
 const canLack=(v,A)=>['hpn','hpy','npv','nav','nly','nla'].includes(v.g)&&!['hlk','ktn'].includes(v.id)&&v.root.length===3&&heard(A).length===2;
 const FW={כ:'ך',מ:'ם',נ:'ן',פ:'ף',צ:'ץ'};
-const rootF=(root,g,x)=>({k:'root',l:'השורש',root:[...root],g,x,ans:rootStr([...root])}), binF=b=>({k:'bin',l:'הבניין',b,ans:BIN[b].n});
+const rootF=(root,g,x)=>({k:'root',l:'השורש',root:[...root],g,x,ans:rootAlt(root)}), binF=b=>({k:'bin',l:'הבניין',b,ans:BIN[b].n});
 const srcOf=s=>{ if(!s) return ''; const [m,n]=s.split('.'); return MOED[m]?`${MOED[m].n}, שאלה ${n.replace(/([א-ת])\d$/,'$1')}`:''; };
 const sentOf=w=>w.sent?w.sent.replace(/\*(.+?)\*/,'<b>$1</b>'):'';
 const HB='שבעת הבניינים: קל, נפעל, פיעל, פועל, הפעיל, הופעל, התפעל';
 function rootQ(ref,x){
-  const {v,A}=x, R=rootStr(v.root), base={ref,word:show(x.w),frames:x.frames,sk:uniq([x.sk,...(ref.k==='g'?[skOf(v)]:[])]),conf:v.g,src:srcOf(v.src),sent:sentOf(v),
+  const {v,A}=x, R=rootAlt(v.root), base={ref,word:show(x.w),frames:x.frames,sk:uniq([x.sk,...(ref.k==='g'?[skOf(v)]:[])]),conf:v.g,src:srcOf(v.src),sent:sentOf(v),
     why:`${x.how}. <b>בדיקה במילים קרובות:</b> ${x.kin}.${v.bin?` <b>הבניין:</b> ${BIN[v.bin].sign}.`:''}`};
   if(ref.t==='tap') return {...base,tap:A,q:'לחצו על כל <b>אותיות השורש</b> שאתם רואים במילה',ans:`אותיות השורש במילה: ${A.cs.filter((c,i)=>'rhs'.includes(A.role[i])).map(c=>c[0]).join(', ')}. השורש המלא: ${R}`};
-  if(ref.t==='lack'&&canLack(v,A)){ const me=lkey(v)==='npv'?'hpy':lkey(v), [a,b]=heard(A), at={hpn:0,hpy:0,nav:1,navy:1,nly:2,nla:2}[me], d=disp(v.root)[at];
-    return {...base,q:`מהשורש רואים רק <b>${a}׳</b> ועוד <b>${b}׳</b>. מה חסר?`,ans:`${LETTER[me]}. השורש: ${R}`,hint:x.how.split('. ')[0]+'.',rows:[{f:[{k:'let',l:'כתבו את האות החסרה',a:d,me,ans:d+'׳'},{k:'pick',l:'איפה היא חסרה?',w:['בהתחלה','באמצע','בסוף'],ok:[at],ans:['בהתחלה','באמצע','בסוף'][at]}]}]}; }
+  if(ref.t==='lack'&&canLack(v,A)){ const me=lkey(v)==='npv'?'hpy':lkey(v), [a,b]=heard(A), at={hpn:0,hpy:0,nav:1,navy:1,nly:2,nla:2}[me], d=alts(v.root)[at];
+    return {...base,q:`מהשורש רואים רק <b>${a}׳</b> ועוד <b>${b}׳</b>. מה חסר?`,ans:`${LETTER[me]}. השורש: ${R}`,hint:x.how.split('. ')[0]+'.',rows:[{f:[{k:'let',l:'כתבו את האות החסרה',a:d,me,ans:d.map(x=>x+'׳').join(' או ')},{k:'pick',l:'איפה היא חסרה?',w:['בהתחלה','באמצע','בסוף'],ok:[at],ans:['בהתחלה','באמצע','בסוף'][at]}]}]}; }
   const bin=v.bin&&ref.t!=='rtype';
   return {...base,q:bin?'כתבו את <b>השורש</b> ואת <b>הבניין</b>':'כתבו את <b>השורש</b>, כולל אות שחסרה במילה',ans:bin?`${R}, ${BIN[v.bin].n}`:R,hint:x.how+'.'+(bin?' '+HB+'.':''),rows:[{two:1,f:[rootF(v.root,v.g,x),...(bin?[binF(v.bin)]:[])]}]};
 }
@@ -89,20 +89,18 @@ function makeQ(ref){
     return {ref,sk:['root'],table:subs,src:srcOf(ref.i),q:'כתבו את <b>השורש</b> של כל מילה מודגשת. כשיש שדה לבניין, כתבו גם אותו.',hint:HB+'.',rows:subs.map(s=>({two:1,h:s.sent,f:s.rows[0].f}))}; }
   if(ref.k==='w'||['giz','root','rtype','lack','tap','tbl','bin'].includes(ref.t)){ const x=subject(ref); return x&&rootQ(ref,x); }
   const v=V[ref.v], s=ref.s; if(!v||ref.t!=='type'||!form(v,s)) return null; const w=form(v,s), o={ans:w,v,asIf:asIf(v.root,v.bin,s,LIKE[v.id])};
-  return {ref,sk:['conj'],frames:verbFrames(v,s),q:`<b>הטו:</b> שורש <b>${rootStr(v.root)}</b>, בניין <b>${BIN[v.bin].n}</b>, <b>${SLOTS[s].replace(' או היא','')}</b>`,ans:w,hint:`אתמול הוא ${form(v,'p.hu')}. עכשיו העבירו לזמן ולגוף שביקשו.`,why:`${how(v,s)}.`,rows:[{f:[{k:'conj',l:'הצורה',...o}]}]};
+  return {ref,sk:['conj'],frames:verbFrames(v,s),q:`<b>הטו:</b> שורש <b>${rootAlt(v.root)}</b>, בניין <b>${BIN[v.bin].n}</b>, <b>${SLOTS[s].replace(' או היא','')}</b>`,ans:w,hint:`אתמול הוא ${form(v,'p.hu')}. עכשיו העבירו לזמן ולגוף שביקשו.`,why:`${how(v,s)}.`,rows:[{f:[{k:'conj',l:'הצורה',...o}]}]};
 }
 function checkRoot(q,val){ // q: שדה שורש
-  const L=[...val.replace(/[^א-ת]/g,'')].map(bs), R=q.root.map(bs), R1=disp(R), want=R1.join(''), x=q.x, G=q.g;
-  let note=''; const g=[...L]; if(!L.length) return [0,''];
-  if(g.length===R1.length&&g.join('')!==want){
-    if(g.length===3&&R1[2]==='י'&&g[2]==='ה'){ g[2]='י'; note=`את האות האחרונה עדיף לכתוב י׳: ${q.ans}`; }
-    if('hpy npv'.includes(G)&&!['ישר','ישמ'].includes(want)&&g[0]==='ו'){ g[0]='י'; note=`יש פתרונות שמקבלים כאן גם ו׳. מקובל לכתוב ${q.ans}`; }
-    if(G==='nav'&&!['ציד','דיק'].includes(want)&&'וי'.includes(g[1])&&g[1]!==R1[1]){ g[1]=R1[1]; note=`באמצע מקבלים בדרך כלל גם י׳ וגם ו׳. כאן כתבנו ${q.ans}`; } }
-  const got=g.join(''); if(got===want||ALT[want]===got) return [1,note&&`נכון. ${note}.`];
+  const R=q.root.map(bs), A1=alts(R), want=disp(R).join(''), x=q.x, sl=strip(val).match(/[א-ת]\s*\/\s*[א-ת]|[א-ת]/g)||[]; if(!sl.length) return [0,''];
+  // מי שכותב ״ק-ו/י-מ״, כמו בפתרון הרשמי, צודק אם שתי האותיות מתקבלות באותו מקום
+  const L=sl.map((s,i)=>{ const c=[...s].filter(y=>/[א-ת]/.test(y)).map(bs), a=A1[i]||[]; return c.find(y=>!a.includes(y))||c[0]; }), got=L.join('');
+  if(L.length===A1.length&&L.every((c,i)=>A1[i].includes(c))){ const two=A1.filter((a,i)=>a.length>1&&L[i]!==a[0]);
+    return [1,two.length?`נכון. ${two.map(a=>`גם ${a[0]}׳ וגם ${a[1]}׳ מתקבלות כאן`).join(', ')}: ${q.ans}.`:'']; }
   if(L.length<R.length) return [0,L.length===2&&x&&canLack(x.v,x.A)?'כתבתם רק שתי אותיות, וחסרה עוד אחת.':`כתבתם ${L.length===1?'אות אחת':L.length+' אותיות'}. בשורש הזה יש ${R.length}.`];
   if(x){ const hit=rootOpts(x.v,x.A).find(o=>o[0].replace(/-/g,'')===got); if(hit) return [0,hit[1],hit[2]];
     const ex=L.find(l=>!R.includes(l)&&x.A.cs.some((c,i)=>bs(c)===l&&'bp'.includes(x.A.role[i]))); if(ex) return [0,`האות ${ex}׳ נמצאת במילה, אבל היא תוספת ולא אות שורש.`]; }
-  if([...L].sort().join()===[...R1].sort().join()) return [0,'אלה האותיות הנכונות, אבל הסדר שונה. כותבים אותן לפי הסדר במילה.'];
+  if([...L].sort().join()===[...want].sort().join()) return [0,'אלה האותיות הנכונות, אבל הסדר שונה. כותבים אותן לפי הסדר במילה.'];
   return [0,'']; }
 const BN={paal:/^(פעל|קל|פעלקל|קלפעל)$/,nifal:/^ניפעל$|^נפעל$/,piel:/^פיעל$/,pual:/^פועל$/,hifil:/^היפעיל$|^הפעיל$|^הפעל$/,hufal:/^הופעל$/,hitpael:/^היתפעל$|^התפעל$/};
 function checkBin(b,val){ const a=strip(val).replace(/[^א-ת]/g,'').replace(/^בניין|^בנין/,''), k=Object.keys(BN).find(x=>BN[x].test(a));
@@ -119,7 +117,7 @@ function checkField(f,val,sk){ // מחזיר: נכון או לא, הסבר, וס
   if(!val.trim()) return [0,''];
   if(f.k==='root') return checkRoot(f,val); if(f.k==='bin') return checkBin(f.b,val); if(f.k==='conj') return checkConj(f,val);
   const raw=strip(val).replace(/[^א-ת\s]/g,' ').replace(/\s+/g,' ').trim(), n=norm(val), bad=()=>{const b=(f.bad||[]).find(x=>norm(x[0])===n); return b?b[1]:''};
-  if(f.k==='let'){ const l=bs(raw.replace(/ /g,'').slice(-1)); if(l===f.a) return [1,'']; if(f.a==='י'&&(f.me==='nly'&&l==='ה'||f.me==='hpy'&&l==='ו')) return [1,'נכון. מקובל לכתוב כאן י׳.']; if(f.me.startsWith('nav')&&'יו'.includes(l)) return [1,`נכון. כאן כתבנו ${f.a}׳.`];
+  if(f.k==='let'){ const l=bs(raw.replace(/ /g,'').slice(-1)||' '); if(f.a.includes(l)) return [1,f.a.length>1?`נכון. גם ${f.a[0]}׳ וגם ${f.a[1]}׳ מתקבלות כאן.`:''];
     const g={נ:'hpn',ו:'nav',א:'nla',ה:'nly',י:f.me==='nly'?'hpy':'nly'}[l]; return [0,g?SEE[g]+'.':'',g]; }
   if(f.k==='kw') return KW[f.a][1].test(raw)?[1,'']:[0,''];
   if(f.k==='re') return f.re.test(raw)?[1,'']:[0,bad()||(f.a.includes(raw)?'זה הכיוון, אבל צריך לדייק יותר.':'')];
@@ -254,7 +252,7 @@ function block(x,i){ const [k,a,b]=x;
   if(k==='ol')return `<ol>${a.map(y=>`<li>${y}</li>`).join('')}</ol>`; if(k==='ul')return `<ul class="t">${a.map(y=>`<li>${y}</li>`).join('')}</ul>`;
   if(k==='tab')return `<div class="scroll"><table><thead><tr>${a.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>${b.map(r=>`<tr>${r.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   if(k==='bins')return Object.values(BIN).map(y=>`<h3>${y.n}</h3><p>${y.sign}.<br>${y.ex}</p>`).join('');
-  if(k==='conj'){const v=V[a];return `<h3>${TENSE[b]}: ${rootStr(v.root)}, ${BIN[v.bin].n}</h3><p class="no">שורש <span class="L-r">מודגש</span>, <span class="L-p">גוף וזמן</span>, <span class="L-b">בניין</span>. קו מתחת: אות שלא נשמעת או התחלפה.</p><table class="conj"><tbody>${slotsOf(b).filter(s=>form(v,s)).map(s=>`<tr><td>${PRON[s.split('.')[1]]}</td><td>${colored(v,s)}</td></tr>`).join('')}</tbody></table>`;}
+  if(k==='conj'){const v=V[a];return `<h3>${TENSE[b]}: ${rootAlt(v.root)}, ${BIN[v.bin].n}</h3><p class="no">שורש <span class="L-r">מודגש</span>, <span class="L-p">גוף וזמן</span>, <span class="L-b">בניין</span>. קו מתחת: אות שלא נשמעת או התחלפה.</p><table class="conj"><tbody>${slotsOf(b).filter(s=>form(v,s)).map(s=>`<tr><td>${PRON[s.split('.')[1]]}</td><td>${colored(v,s)}</td></tr>`).join('')}</tbody></table>`;}
   return `<div data-st="${i}"></div>`; }
 function lesson(id){ const n=LESSONS.findIndex(l=>l.id===id), l=LESSONS[n]; if(!l) return learn(); const nx=LESSONS[n+1];
   app.innerHTML=`<div class="wrap read"><p><a href="#learn">כל השיעורים</a></p><h1>${l.t}</h1><p class="q">${l.q}</p>${l.b.map(block).join('')}<div class="row" style="margin-top:30px">${SKILLS[id]?`<button class="pri" id="dr">לתרגול הנושא</button>`:`<button class="pri" id="ex">לסימולציה</button>`}${nx?`<a class="btn" href="#lesson-${nx.id}">הבא: ${nx.t}</a>`:''}</div></div>`;
@@ -274,7 +272,7 @@ function lab(){ let list=every.filter(v=>!L.g||v.g===L.g); if(!list.some(v=>v.id
   app.innerHTML=`<div class="wrap"><h1>מעבדת ההטיות</h1><p>בחרו פועל ולחצו על צורה כדי לראות אותה מתפרקת.</p><div class="lab"><div id="ls"></div><div><div class="two"><label>מה קורה בשורש<select id="lg"><option value="">כל הפעלים</option>${Object.keys(GIZ).map(k=>`<option value="${k}"${L.g===k?' selected':''}>${k==='shl'?'שלוש אותיות, לא חסר כלום':SKILLS[GIZ[k].sk][0]}</option>`).join('')}</select></label><label>פועל<select id="lv">${list.map(x=>`<option value="${x.id}"${x.id===L.v?' selected':''}>${strip(form(x,'p.hu'))} (${BIN[x.bin].n})</option>`).join('')}</select></label></div>
   <div class="chips" style="margin:14px 0">${tn.map(t=>`<button data-t="${t}" class="${t===L.t?'on':''}">${TENSE[t]}</button>`).join('')}</div>
   <table class="conj"><tbody>${sl.map(s=>`<tr class="${s===L.s?'sel':''}"><td>${L.t==='x'?SLOTS[s]:PRON[s.split('.')[1]]}</td><td><button data-s="${s}">${colored(v,s)}</button></td></tr>`).join('')}</tbody></table>
-  <p style="margin-top:16px"><b>השורש: ${rootStr(v.root)}. הבניין: ${BIN[v.bin].n}.</b> ${GIZ[v.g].sign}.</p><button class="pri" id="lq">לבחון אותי על הפועל הזה</button></div></div></div>`;
+  <p style="margin-top:16px"><b>השורש: ${rootAlt(v.root)}. הבניין: ${BIN[v.bin].n}.</b> ${GIZ[v.g].sign}.</p><button class="pri" id="lq">לבחון אותי על הפועל הזה</button></div></div></div>`;
   mountStage($('#ls'),verbFrames(v,L.s),{now:1});
   const re=()=>{const y=scrollY;stopStages();lab();scrollTo(0,y)};
   $('#lg').onchange=e=>{L.g=e.target.value;re()}; $('#lv').onchange=e=>{L.v=e.target.value;re()};
